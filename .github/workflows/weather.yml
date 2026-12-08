@@ -1,0 +1,26 @@
+name: Aktualizace počasí ČHMÚ
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stažení repozitáře
+        uses: actions/checkout@v4
+
+      - name: Nastavení Pythonu
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stažení dat a výpočet
+        run: python update_weather.py
+
+      - name: Uložení pocasi.json do repozitáře
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pocasi.json
+          git diff --staged --quiet || (git commit -m "Aktualizace teploty" && git push)
